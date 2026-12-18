@@ -71,8 +71,14 @@ for (const [tag, { f, path, rec }] of recs) {
   }
   trades.sort((a, b) => a.block - b.block);
   if (tag === "current") {
-    // the keeper holds the live record in memory and rewrites it; keep trades beside it
-    writeFileSync(new URL(`${netKey}.trades.json`, dir), JSON.stringify({ vault: rec.vault, readAt: new Date().toISOString(), trades }, null, 2) + "\n");
+    // the keeper holds the live record in memory and rewrites it; keep trades beside it.
+    // Rewrite only when the trades changed: a fresh readAt alone is not a new record.
+    const out = new URL(`${netKey}.trades.json`, dir);
+    let prev = null;
+    try { prev = JSON.parse(readFileSync(out, "utf8")); } catch {}
+    if (!prev || prev.vault !== rec.vault || JSON.stringify(prev.trades) !== JSON.stringify(trades)) {
+      writeFileSync(out, JSON.stringify({ vault: rec.vault, readAt: new Date().toISOString(), trades }, null, 2) + "\n");
+    }
   } else {
     rec.trades = trades;
     writeFileSync(path, JSON.stringify(rec, null, 2) + "\n");
