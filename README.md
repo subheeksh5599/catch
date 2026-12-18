@@ -407,4 +407,7 @@ docs/         the stage-4 backstop: interface, fork proof, the registration call
 
 ## judge note
 
-"Note for judges: the live: keeper record … commits are pushed automatically every 30 minutes by Catch's keeper on a server; they refresh the chain reads in deployments/ that the live site shows. The project's own work is in the feat:, fix:, test: and docs: commits."
+- **`live: keeper record …` commits are automatic.** A job on Catch's server re-read the chain every 30 minutes and pushed what it found in `deployments/`, which the live site serves. The project's own work is in the `feat:`, `fix:`, `test:` and `docs:` commits.
+- **After the deadline (Nov 15, 23:59 UTC) those commits changed one line.** Each one rewrote the `readAt` timestamp in `deployments/hideki.trades.json`, and no trade or vault data. You can check this with `git log --since=2026-11-16 --stat`: every record commit touches only that file.
+- **Since `9ac3f7d` (Dec 18) a record is committed only when a trade changes.** A fresh read with nothing new no longer makes a commit.
+- **The vault record (`deployments/hideki.json`) was last written on 2026-11-14,** before the deadline. Every figure the README quotes comes from that record or from the chain.
